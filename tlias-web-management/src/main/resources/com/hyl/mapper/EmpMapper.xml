@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hyl.mapper.EmpMapper">
+
+<!-- 分页查询员工列表 -->
+    <select id="list" resultType="com.hyl.pojo.Emp">
+        select e.*, d.name as deptName from emp e left join dept d on e.dept_id = d.id
+        -- 使用动态SQL
+        <where>
+            <if test="name != null and name != ''">
+                e.name like CONCAT('%',#{name},'%')
+            </if>
+            <if test="gender != null">
+                and e.gender = #{gender}
+            </if>
+            <if test="begin != null and end != null">
+                and e.entry_date between #{begin} and #{end}
+            </if>
+        </where>
+    </select>
+    
+    <delete id="delete">
+        -- 根据id批量删除员工
+        delete from emp
+        where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--定义empresultMap-->
+    <resultMap id="empResultMap" type="com.hyl.pojo.Emp">
+        <!-- 主键 -->
+        <id property="id" column="id"/>
+        <!-- 其他字段 -->
+        <!-- 查询返回的字段column, 封装到Emp对象的对应属性property -->
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="name" column="name"/>
+        <result property="gender" column="gender"/>
+        <result property="phone" column="phone"/>
+        <result property="job" column="job"/>
+        <result property="salary" column="salary"/>
+        <result property="image" column="image"/>
+        <result property="entryDate" column="entry_date"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateTime" column="update_time"/>
+        <!-- 封装员工工作经历集合 -->
+        <collection property="exprList" column="id" ofType="com.hyl.pojo.EmpExpr">
+            <id property="id" column="ee_id"/>
+            <result property="empId" column="ee_emp_id"/>
+            <result property="begin" column="ee_begin"/>
+            <result property="end" column="ee_end"/>
+            <result property="company" column="ee_company"/>
+            <result property="job" column="ee_job"/>
+
+        </collection>
+    </resultMap>
+
+    <!-- 由于工作经历可能有多段要封装到empExpr集合 -->
+    <!-- 手动封装返回结果resultMap，将emp_expr表的数据封装到emp对象的empExpr集合中 -->
+    <select id="getInfo" resultMap="empResultMap">
+        select e.*,
+               ee.id ee_id,
+               ee.emp_id ee_emp_id,
+               ee.begin ee_begin,
+               ee.end ee_end,
+               ee.company ee_company,
+               ee.job ee_job
+        from emp e left join emp_expr ee on e.id = ee.emp_id
+        where e.id = #{id}
+    </select>
+
+
+    <!-- 统计员工数量 -->
+    <select id="countJob" resultType="java.util.Map">
+        select (case when job = 1 then '班主任'
+                when job = 2 then '讲师'
+                when job = 3 then '学生主管'
+                when job = 4 then '教研主管'
+                when job = 5 then '咨询师'
+                else '其他' end) pos,
+               count(*) num
+        from emp
+        group by job
+        order by num
+    </select>
+
+    <!-- 统计员工性别 -->
+    <select id="countGender" resultType="java.util.Map">
+        select if(gender = 1, '男性员工', '女性员工') name,
+               count(*) value
+        from emp
+        group by gender
+    </select>
+
+    <!-- 更新员工信息 -->
+    <update id="updateById">
+        update emp
+        -- 用动态SQL
+        -- set关键字后面跟着的字段会自动删除最后一个逗号
+        <set>
+            <if test="username != null and username != ''">
+                username = #{username},
+            </if>
+            <if test="password != null and password != ''">
+                password = #{password},
+            </if>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="gender != null">
+                gender = #{gender},
+            </if>
+            <if test="phone != null and phone != ''">
+                phone = #{phone},
+            </if>
+            <if test="job != null">
+                job = #{job},
+            </if>
+            <if test="salary != null">
+                salary = #{salary},
+            </if>
+            <if test="image != null and image != ''">
+                image = #{image},
+            </if>
+            <if test="entryDate != null">
+                entry_date = #{entryDate},
+            </if>
+            <if test="deptId != null">
+                dept_id = #{deptId},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+
+</mapper>

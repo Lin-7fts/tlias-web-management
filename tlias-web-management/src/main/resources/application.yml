@@ -1,0 +1,41 @@
+#配置数据库的链接信息
+spring:
+  application:
+    name: tlias-web-management
+
+# 配置数据库
+  #请将 username 和 password 替换为本机 MySQL 账号密码，并确保先执行初始化 sql 创建库表。
+  datasource:
+    url: jdbc:mysql://localhost:3306/tlias
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: your_mysql_password
+# 配置文件上传大小
+  servlet:
+    multipart:
+      #最大单个上传文件大小
+      max-file-size: 10MB
+      #最大请求文件大小
+      max-request-size: 100MB
+
+# 配置mybatis
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    #驼峰命名映射开关
+    map-underscore-to-camel-case: true
+
+#配置事务管理的日志级别
+logging:
+  level:
+    org.springframework.jdbc.support.JdbcTransactionManager: debug
+
+#配置阿里云oss的信息
+#oss 信息需要自己申请替换
+aliyun:
+  oss:
+    #oss 的 endpoint
+    endpoint: https://oss-cn-beijing.aliyuncs.com
+    #oss 的 bucketName
+    bucketName: tlais-1
+    region: cn-beijing
